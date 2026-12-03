@@ -1298,3 +1298,11 @@ html { overflow-x: clip; }
   /* Photo above the timeline instead of squeezed side by side. */
   .about-side { flex-direction: column; align-items: flex-start; }
 }
+
+@media (max-width: 600px) {
+  /* The desktop indent toward the middle pushed the email past the right
+     edge on phones — start at the normal margin and size the text so the
+     full address fits on one line. */
+  .contact-links { padding-left: 0; }
+  .contact-block .contact-links a.big { font-size: min(1.5rem, 5.6vw); }
+}

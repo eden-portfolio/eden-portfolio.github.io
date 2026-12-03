@@ -1,12 +1,10 @@
 // ============================================================================
-// EVERYTHING YOU'D WANT TO EDIT LIVES IN THIS ONE FILE.
+// Site content and settings.
 //
 //   THEME    — colors, fonts, a few key sizes
-//   SITE     — your name, hero text, nav, footer, about page, contact info
-//   PROJECTS — every project's title, images, and description
-//
-// Nothing else needs touching for normal edits. Save the file and refresh
-// the page in your browser to see the change.
+//   SITE     — name, title page, nav, about section, contact, footer
+//   PROJECTS — every project's title, images, and description, in the order
+//              they appear on the page
 // ============================================================================
 
 const THEME = {
@@ -14,45 +12,36 @@ const THEME = {
     background: "#1e1b18",   // page background
     surface: "#1e1b18",      // background behind images before they load
     text: "#f8f3e2",         // main text color
-    muted: "#cfa425",        // dimmed text — captions, meta info, labels
-    accent: "#dab927",       // the lime highlight color (headline word, dots, hover)
+    muted: "#cfa425",        // captions, meta info, labels
+    accent: "#dab927",       // highlight color (title, dots, hover)
     accent2: "#ff5a3c",      // secondary accent, used sparingly
     line: "rgba(243, 241, 234, 0.14)" // thin dividing lines
   },
   fonts: {
-    // Biggest headline font — only the home page "Eden / Portfolio" title uses this.
+    // The big "Eden / Portfolio" title.
     display: `"BBH Bartle", "Anton", Impact, "Arial Black", sans-serif`,
-    // Smaller titles: logo, ticker words, "Selected Work"/"Contact" headings,
-    // the project detail page title, and the About page intro line.
+    // Logo, ticker words, section headings, project titles, about intro.
     heading: `"Bitcount Prop Single", "BBH Bartle", sans-serif`,
-    // The project title shown under each picture on the home page grid.
     cardTitle: `"Source Code Pro", "Space Grotesk", monospace`,
-    // Body / nav / labels font — everything else.
+    // Everything else.
     body: `"Space Grotesk", "Helvetica Neue", Arial, sans-serif`
   },
   sizes: {
-    // These set the MAXIMUM size each element grows to on large screens —
-    // text still shrinks automatically on smaller windows. Use rem units
-    // (1rem ≈ 16px). Bigger number = bigger text.
-    heroTitle: "6.2rem",     // the huge "Eden / Portfolio" home page headline
-    sectionHeading: "2rem",     // "Selected Work" / "Contact" headings
-    pageTitle: "6.5rem",        // project detail page title
-    cardTitle: "1.25rem",       // project title on each grid card
-    lede: "3.4rem"              // the big intro line on the About page
+    // Maximum sizes on large screens — text shrinks automatically on
+    // smaller ones. 1rem ≈ 16px.
+    heroTitle: "6.2rem",        // "Eden / Portfolio" title
+    sectionHeading: "2rem",     // "Process" / "Contact" headings
+    pageTitle: "6.5rem",        // project titles
+    cardTitle: "1.25rem",
+    lede: "3.4rem"              // the big intro line of the about section
   }
 };
 
 const SITE = {
-  name: "EDEN",                 // shown top-left on every page
-  homeTabTitle: "Eden Portfolio", // browser tab title on the home page
-  // Text that travels around the screen's edge on every page (with a
-  // small accent dot on either side).
+  name: "EDEN",                   // shown top-left on every page
+  homeTabTitle: "Eden Portfolio", // browser tab title
+  // Text that travels around the screen's edge.
   borderText: "EDEN PORTFOLIO",
-
-  // Shown briefly full-screen when someone first lands on the site each
-  // session, then fades away. Leave unset for a plain pulsing dot — drop a
-  // logo image in images/logo/ and point this at it to use that instead.
-  // introLogo: "images/logo/logo.png",
 
   nav: [
     { label: "Work", href: "index.html#projects-root" },
@@ -61,42 +50,31 @@ const SITE = {
   ],
 
   hero: {
-    // Each line of the big home page headline. Add/remove lines freely.
-    // `accent: true` colors that line with THEME.colors.accent instead.
-    // Every "o" in these lines is swapped for the spiky-ball image at
-    // images/decorations/TITLE SPIKYBALL.png — set oBall: false below to
-    // turn that off, or replace that file to use a different graphic.
+    // Each line of the title. `accent: true` colors that line. Every "o" is
+    // swapped for the spiky-ball image at images/decorations/TITLE
+    // SPIKYBALL.png — set oBall: false to turn that off.
     lines: [
       { text: "Eden" },
       { text: "Portfolio", accent: true }
     ],
-    // Shown under the headline. The project count is added automatically.
+    // Shown under the title.
     meta: [
       "INDUSTRIAL DESIGN ENGINEERING",
       "TUDELFT"
     ]
   },
 
-  // Words that scroll past in the ticker strip below the hero — what you're
-  // capable of. Add/remove/reorder freely.
+  // Words in the scrolling ticker strip near the bottom of the page.
   marqueeWords: ["Industrial Design", "Animation", "Prototyping", "3D Modelling", "Concept Development", "Visualisation"],
 
-  work: {
-    heading: "Selected Work",
-    subheading: "2023 — 2026"
-  },
-
   about: {
-    // The big intro line at the top of the About page. `accentWord` gets
-    // highlighted in the accent color if it appears in `lede`.
+    // Big intro line; `accentWord` is highlighted in the accent color.
     lede: "I'm an industrial design MSc student at TU Delft.",
     accentWord: "MSc",
-    // Shown right under the lede, in a smaller font.
     subline: "Working at the intersection of art and tech.",
 
-    // Shown in a square frame underneath the bio/skills section.
     photo: "images/about/photo.jpg",
-    // photoZoom: 1.3,  // uncomment to zoom in (1 = no zoom, 1.3 = 30% in, etc.)
+    // photoZoom: 1.3,  // 1 = no zoom, 1.3 = 30% in
 
     bio: [
       "I came to industrial design as an artist first. I studied at art school before TU Delft, and that still shapes how I work. I'm happiest where art and technology meet, making something real out of an idea.",
@@ -110,10 +88,8 @@ const SITE = {
       { label: "Email", value: "edendenhertog@gmail.com" }
     ],
 
-    // Programs you use, grouped by category — each group gets its own small
-    // heading. Add/remove/reorder groups and tools freely. `icon` is
-    // optional (a plain text tag shows without it); the logos live in
-    // images/icons/ — drop a new .svg/.png there to add one.
+    // Programs, grouped by category. `icon` is optional; logos live in
+    // images/icons/.
     tools: [
       {
         category: "CAD & 3D Modelling",
@@ -141,7 +117,6 @@ const SITE = {
       }
     ],
 
-    // Timeline shown under the tools, connected by small accent dots.
     timeline: [
       { year: "2022", label: "Gerrit Rietveld Academie - Preparatory Year" },
       { year: "2023", label: "TU Delft — Industrial Design Engineering, Bachelor" },
@@ -164,74 +139,18 @@ const SITE = {
 };
 
 // ============================================================================
-// PROJECTS — one object per project. To add a new one: copy an existing
-// object, give it a unique `slug`, create a matching folder in images/,
-// and point `cover`/`gallery` at your photos.
+// PROJECTS — shown one after another, in this order.
 //
-// ZOOMING ANY IMAGE — every image slot on a project supports a zoom value
-// (1 = no zoom, 1.5 = 50% in, 2 = 100% in, etc.):
-//   - Cover (home grid card):        coverZoom: 1.4
-//   - Hero image (project page top): heroCoverZoom: 1.2   (falls back to coverZoom if unset)
-//   - Next-project background:       uses that project's own coverZoom
-//   - Gallery / drift-strip images:  turn that one entry into an object
-//       instead of a plain string, e.g.
-//         gallery: [
-//           "images/x/01.jpg",                       // normal, no zoom
-//           { src: "images/x/02.jpg", zoom: 1.3 },    // zoomed in 30%
-//           { src: "images/x/03.jpg", zoom: 1.3, position: "top" }
-//         ]
-//   - `position` (e.g. "top", "75% center") and `fit` ("cover"/"contain")
-//     work the same way, per image, alongside zoom.
-//   - Add `rotate: 90` (or -90, 180) to rotate just that image — handy for a
-//     phone photo that came out sideways. Works on cover/heroCover
-//     (coverRotate / heroCoverRotate) and per gallery/process image.
-//   - In the p-gallery grid specifically (the first 5 images, laid out in a
-//     fixed-height grid), add `tall: true` to make just that one image
-//     twice as tall as the others, e.g. { src: "images/x/01.jpg", tall: true }
-//   - In `process` specifically, add `caption: "Sketching"` to show a short
-//     title underneath that image.
-//   - Add `cursorImage: "images/x/icon.png"` to a project and, on the home
-//     page, the mouse cursor turns into that picture while hovering its
-//     card (instead of the usual "VIEW" circle). Nice for a small icon,
-//     material swatch, or detail shot representing the project.
-//   - The numbered row right after the big title (the "overview") shows
-//     each project's normal cover by default. Add `overviewThumb: "images/
-//     overview thumbnails/yourfile.jpg"` (image OR short video) to show a
-//     different picture there instead — drop files in that folder.
+// Image options (per project):
+//   heroCover            the big top image (defaults to `cover`)
+//   heroCoverFit         "cover" (crop to fill) or "contain" (show whole image)
+//   heroCoverAspect      e.g. "718 / 1080" for a tall image
+//   heroCoverZoom / heroCoverPosition / heroCoverRotate
 //
-// LAYOUT — where each project sits in "Selected Work". This is a freeform
-// canvas (like pinning pictures on a poster), not an automatic grid: every
-// project needs a `layout: { x, y, w }`, all plain numbers = percent of the
-// canvas — x/y is the top-left corner, w is how wide the picture is (its
-// height follows automatically from its own image). Cards can overlap on
-// purpose. If you're designing this in Canva or similar: set your canvas
-// to the same width:height ratio as --canvas-ratio below (css/style.css,
-// search "FREEFORM CANVAS") and your percentages will line up exactly —
-// tell me that canvas size and I'll set the ratio to match. On phone-sized
-// screens this switches to a plain stacked list automatically (layout is
-// ignored there — a pixel-precise poster layout doesn't work on a narrow
-// screen anyway).
-//
-// OVERVIEW LAYOUT — same idea, separate field: `overviewLayout: { x, y, w }`
-// positions a project on the numbered thumbnail page right after the hero
-// (search "OVERVIEW" in css/style.css for --overview-canvas-ratio). Only
-// projects with one show up there — a project with just `layout` (no
-// overviewLayout) still gets a number in "Selected Work", just skips the
-// thumbnail page. Add `z: 2` (default 1) to make one thumbnail stack above
-// its neighbors where they overlap instead of the default array order.
-//
-// COLOR+ALPHA VIDEO — no browser plays a <video>'s transparency directly,
-// only images can show real alpha. To still use a *video* with a
-// transparent background (overviewThumbAlpha instead of overviewThumb),
-// the source file needs to be encoded as color on the left half and the
-// alpha mask (as grayscale) on the right half of a double-wide frame —
-// js/render.js (initAlphaVideos) draws both halves to a canvas each frame
-// and recombines them into one real alpha channel. To encode a new one
-// from a transparent .mov, in the same folder run:
-//   ffmpeg -i in.mov -filter_complex "[0:v]format=yuva420p,split[rgb][a];
-//   [rgb]format=rgb24[rgbout];[a]alphaextract,format=gray[aout];
-//   [rgbout][aout]hstack=inputs=2[v]" -map "[v]" -c:v libx264 -crf 22
-//   -pix_fmt yuv420p -an out-alpha.mp4
+// Gallery / process entries can be a plain path or an object:
+//   { src: "images/x/02.jpg", zoom: 1.3, position: "top", fit: "contain",
+//     rotate: 90, tall: true, caption: "Sketching" }
+//   (`tall` works in the gallery grid, `caption` under process images.)
 // ============================================================================
 
 const PROJECTS = [
@@ -240,12 +159,7 @@ const PROJECTS = [
     title: "'Rewired' Interactive Artwork",
     category: "Art & Tech Design",
     year: "2026",
-    layout: { x: 35, y: 2, w: 30 },
-    overviewLayout: { x: 26, y: 31, w: 21 },
-    // Shown in the numbered overview row instead of the main cover.
-    overviewThumb: "images/overview thumbnails/02 rewire.jpeg",
     tagline: "an interactive artwork exploring the brain's attractor landscape",
-    blurb: "An interactive artwork about human neurology—in particular the brain's attractor landscape. I built it with Emergence, a TU Delft student team that spends half a year volunteering where art meets technology, making an artwork and doing real research alongside it. We developed the piece in collaboration with a neuroscientist. It's been shown at BRUTUS (Rotterdam), NXT Museum (Amsterdam), and Highlight Festival (Delft), and it's now heading to Ars Electronica in Linz, one of the world's leading festivals for art and technology.",
     cover: "images/rewired inetarctive artwork/cover rewire.jpg",
     gallery: [
       "images/rewired inetarctive artwork/01 rewire.jpg",
@@ -260,7 +174,7 @@ const PROJECTS = [
       { src: "images/rewired inetarctive artwork/process/04.jpg" },
       { src: "images/rewired inetarctive artwork/process/05.mp4" }
     ],
-    role: "Electronics, software, mechanical design, and visual development ",
+    role: "Electronics, software, mechanical design, and visual development",
     tools: ["Fusion 360", "Blender", "Python"],
     description: [
       "With the Emergence student team I built ten poles that notice you and react. Walk up to one and it slowly opens, lights up and makes sound, as if you woke something up. I designed how they look and move, and built what's inside: 3D-printed gears, stepper motors, distance sensors, LED rings and the code on the ESP32 boards, all talking to each other and to the sound. The hard part was making ten moving objects feel calm and alive instead of mechanical. Rewired was shown at Ars Electronica in Linz, NXT Museum and BRUTUS."
@@ -271,26 +185,8 @@ const PROJECTS = [
     title: "'VITRIOL' Bachelor End Project",
     category: "Product Design",
     year: "2025",
-    // Placeholder position — see the LAYOUT note above. Adjust freely.
-    layout: { x: 0, y: 0, w: 30 },
-    overviewLayout: { x: 11, y: 9, w: 19, z: 2 },
-    // On the home page, hovering this card's picture turns the mouse
-    // cursor into this silhouette instead of the usual "VIEW" circle.
-    cursorImage: "images/logo/CURSOR/vitriol cursor.png",
-    // Shown in the numbered overview row instead of the main cover.
-    overviewThumbAlpha: "images/overview thumbnails/01-alpha.mp4",
-    // One-sentence pitch shown under the title on the home grid card.
     tagline: "a mystery puzzle to unlock a drink",
-    // Keeps this card's normal column width but makes its frame taller
-    // than the others, so it sticks up above its row neighbor.
-    cardAspect: "4 / 6.5",
-    blurb: "For my bachelor graduation project, I designed an interactive mystery drink for Sherlocked, an escape room company. The brief was to design a drink with a mystery built into it: instead of ordering a regular cocktail, the guest gets one with a puzzle attached. Drawing on the planetarium from Sherlocked's Alchemist escape room, I built a piece where the guest works through a series of linked puzzles to unlock their cocktail, served in an on-theme glass.",
     cover: "images/BEP/cover without background bep.png",
-    coverFit: "contain",
-    coverZoom: 2.7,
-    coverTransparent: true,
-    // Used only on this project's own page (the big top image) — the home
-    // page grid always shows `cover` above.
     heroCover: "images/BEP/00.JPG",
     gallery: [
       "images/BEP/01.JPG",
@@ -299,15 +195,11 @@ const PROJECTS = [
       "images/BEP/04.MP4",
       "images/BEP/05.JPG"
     ],
-    // Process photos, laid out in a row (scroll — or scroll-wheel while
-    // hovering — to see more). Drop real shots into images/BEP/process/ and
-    // list them here in order. Add a `caption` to any entry to show a short
-    // title underneath that image, e.g. { src: "...", caption: "Sketching" }.
     process: [
       { src: "images/BEP/process/01.png", caption: "Concept models" },
       { src: "images/BEP/process/02.png", caption: "Concept models" },
       { src: "images/BEP/process/03.png", caption: "Moodboards" },
-      { src: "images/BEP/process/04.png", caption: "Paper and scrap prototype " },
+      { src: "images/BEP/process/04.png", caption: "Paper and scrap prototype" },
       { src: "images/BEP/process/05.png", caption: "Wooden prototype" },
       { src: "images/BEP/process/06.png", caption: "Final build and render" }
     ],
@@ -322,35 +214,13 @@ const PROJECTS = [
     title: "CURTA",
     category: "Product Design",
     year: "2024",
-    // Sits bridging the gap between VITRIOL, Rewired, and carpet above it —
-    // now just a direct position on the freeform canvas (see LAYOUT note),
-    // no need for the old bleed-out-of-a-grid-cell trick anymore.
-    layout: { x: 12, y: 26, w: 48 },
-    overviewLayout: { x: 58, y: 26, w: 32 },
-    // Shown in the numbered overview row instead of the main cover.
-    overviewThumbAlpha: "images/overview thumbnails/04-alpha.mp4",
-    // The "wide" card size above uses a landscape 16:10 frame, which badly
-    // mismatches this portrait photo — "cover" was cropping real content
-    // off the top (the antenna piece) to fill that shape. "contain" always
-    // shows the whole picture, letterboxed if needed, no matter the frame.
-    coverFit: "contain",
     tagline: "a 2-metre calculator that opens up the archive",
-    blurb: "[EDIT ME] a short paragraph describing this project.",
     cover: "images/CURTA/cover.png",
-    // (No coverZoom here — the card now uses coverProtrude below, and a
-    // zoom<1 was leaving background-colored gaps top/bottom inside the
-    // protruding area that read as the picture getting clipped.)
-    // cover.png is a tall portrait cutout — the hero banner is normally a
-    // wide 16:9 box, which would either crop it or shrink it down to a
-    // thin letterboxed strip. Instead this makes the hero box match the
-    // image's own (tall) proportions exactly, so it fills that box edge to
-    // edge with no zoom or letterboxing needed.
+    coverFit: "contain",
+    // Tall cutout image — the top box takes its own proportions so it
+    // isn't cropped or letterboxed.
     heroCoverFit: "contain",
     heroCoverAspect: "1000 / 1080",
-    // cover.png is a transparent cutout — the glow on hover traces its
-    // silhouette instead of the card's rectangle (see .card--transparent
-    // in css/style.css).
-    coverTransparent: true,
     gallery: [
       "images/CURTA/04.mp4",
       "images/CURTA/02.jpg",
@@ -370,18 +240,12 @@ const PROJECTS = [
     title: "'CHARCOAL' Winner carpet design",
     category: "Product Design",
     year: "2021",
-    layout: { x: 70, y: 0, w: 30 },
-    overviewLayout: { x: 42, y: 10, w: 28 },
-    // Shown in the numbered overview row instead of the main cover.
-    overviewThumbAlpha: "images/overview thumbnails/03-alpha.mp4",
     tagline: "a competition-winning carpet, now in production",
-    blurb: "After entering a carpet design competition, my design was selected as the winner, earning a €1,000 prize. It went into production and can still be purchased today.",
-    // cover.png is a tall portrait photo — this makes the hero box match
-    // its own proportions instead of squeezing it into the usual wide
-    // 16:9 banner, so the whole picture shows up big.
+    cover: "images/carpet/cover.png",
+    // Tall portrait photo — the top box takes its own proportions so the
+    // whole picture shows.
     heroCoverFit: "contain",
     heroCoverAspect: "718 / 1080",
-    cover: "images/carpet/cover.png",
     gallery: [
       "images/carpet/02.png",
       "images/carpet/03.png",
