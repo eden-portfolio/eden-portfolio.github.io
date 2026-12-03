@@ -1316,4 +1316,16 @@ html { overflow-x: clip; }
 
 /* Long unbroken text (the email address) may wrap rather than stick out
    past the screen edge on very narrow phones. */
-.meta-list span, .contact-links a { overflow-wrap: anywhere; }
+.meta-list span:last-child, .contact-links a { overflow-wrap: anywhere; }
+.meta-list span:first-child { white-space: nowrap; }
+
+@media (max-width: 600px) {
+  /* Tighter breaks between projects on phones — the desktop spacing
+     (strip bottom + section bottom + next title's top) added up to more
+     than half a phone screen of empty space. */
+  .p-process { padding-bottom: 1rem; }
+  .project { padding-bottom: 1rem; scroll-margin-top: 3.5rem; }
+  .project-stack .p-hero { padding-top: 3rem; }
+  .p-gallery { padding-top: 2rem; padding-bottom: 2rem; }
+  .about-section { padding-bottom: 2.5rem; }
+}

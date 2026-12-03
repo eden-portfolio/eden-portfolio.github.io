@@ -168,11 +168,11 @@ const PROJECTS = [
       "images/rewired inetarctive artwork/04 rewire.mp4"
     ],
     process: [
-      { src: "images/rewired inetarctive artwork/process/01.mp4" },
-      { src: "images/rewired inetarctive artwork/process/02.mp4" },
-      { src: "images/rewired inetarctive artwork/process/03.mp4" },
-      { src: "images/rewired inetarctive artwork/process/04.jpg" },
-      { src: "images/rewired inetarctive artwork/process/05.mp4" }
+      { src: "images/rewired inetarctive artwork/process/01.mp4", caption: "First concept render" },
+      { src: "images/rewired inetarctive artwork/process/02.mp4", caption: "First concept render" },
+      { src: "images/rewired inetarctive artwork/process/03.mp4", caption: "Eye tracking concept" },
+      { src: "images/rewired inetarctive artwork/process/04.jpg", caption: "Electrical components assembly" },
+      { src: "images/rewired inetarctive artwork/process/05.mp4", caption: "Eye tracking concept" }
     ],
     role: "Electronics, software, mechanical design, and visual development",
     tools: ["Fusion 360", "Blender", "Python"],
