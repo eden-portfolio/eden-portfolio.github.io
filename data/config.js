@@ -96,6 +96,8 @@ const SITE = {
         items: [
           { label: "Fusion 360", icon: "images/icons/fusion.svg" },
           { label: "SolidWorks", icon: "images/icons/solidworks.svg" },
+          { label: "Rhino", icon: "images/icons/rhino.svg" },
+          { label: "Grasshopper", icon: "images/icons/grasshopper.svg" },
           { label: "Blender", icon: "images/icons/blender.svg" }
         ]
       },
