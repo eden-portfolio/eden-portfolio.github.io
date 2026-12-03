@@ -1,0 +1,1272 @@
+/* ==========================================================================
+   TOKENS
+   ========================================================================== */
+:root {
+  --bg: #332a22;
+  --bg-soft: #131314;
+  --fg: #f3f1ea;
+  --muted: #8f8d87;
+  --accent: #d7ff3f;
+  --accent-2: #ff5a3c;
+  --line: rgba(243, 241, 234, 0.14);
+
+  --font-display: "BBH Bartle", "Anton", Impact, "Arial Black", sans-serif;
+  --font-heading: "Bitcount Prop Single", "BBH Bartle", sans-serif;
+  --font-card-title: "Source Code Pro", "Space Grotesk", monospace;
+  --font-body: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Space Grotesk", "Courier New", monospace;
+
+  --edge: clamp(2.25rem, 6vw, 4.5rem);
+}
+
+/* ==========================================================================
+   VIEW TRANSITIONS — when you click a project card, its cover image morphs
+   smoothly into the project page's hero image instead of a hard page jump.
+   Pure CSS (Chrome/Edge; other browsers just do a normal navigation, no
+   fallback needed). Each cover gets a matching view-transition-name via
+   inline style in js/render.js so the browser knows which two elements to
+   morph between.
+   ========================================================================== */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-group(*) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(.22, .8, .28, 1);
+}
+
+/* ==========================================================================
+   RESET
+   ========================================================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  /* The hero → overview → projects "stop at each" effect is driven by JS
+     (initScrollStages in js/main.js) instead of CSS scroll-snap — native
+     `mandatory` snapping was tried first and could trap scrolling before
+     reaching the footer on a long page; the JS version explicitly lets go
+     for good once you're past the overview section. */
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: none; cursor: none; }
+
+::selection { background: var(--accent); color: #0b0b0c; }
+
+@media (hover: none) {
+  body, button, a { cursor: auto; }
+  #cursor { display: none; }
+}
+
+/* ==========================================================================
+   GRAIN OVERLAY — a tiled SVG noise fragment gives the flat colour blocks a
+   tactile, printed feel rather than looking like plain digital gradients.
+   ========================================================================== */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   INTRO — a brief full-screen curtain that covers the page on first load
+   each session, with a small pulsing dot (or your own logo image — see
+   SITE.introLogo in data/config.js) before it fades away. Controlled by
+   js/main.js initIntro(); the blocking script in each page's <head> adds
+   .no-intro before first paint on repeat visits so it never flashes.
+   ========================================================================== */
+.no-intro .intro { display: none; }
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  opacity: 1;
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.22, .8, .28, 1);
+}
+.intro.is-leaving {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+.intro__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  animation: intro-pulse 0.6s cubic-bezier(.22, .8, .28, 1) 0.15s forwards;
+}
+.intro__logo {
+  width: clamp(3rem, 8vw, 5rem);
+  height: auto;
+  transform: scale(0);
+  animation: intro-pulse 0.6s cubic-bezier(.22, .8, .28, 1) 0.15s forwards;
+}
+@keyframes intro-pulse {
+  to { transform: scale(1); }
+}
+
+/* ==========================================================================
+   PROGRESS COUNTER — "03 / 06" pinned bottom-right on the home page,
+   tracking whichever project card is currently crossing the middle of the
+   viewport (see js/main.js initProgressDots()).
+   ========================================================================== */
+.progress-counter {
+  position: fixed;
+  right: clamp(1.25rem, 3vw, 2.5rem);
+  bottom: clamp(1.25rem, 3vw, 2.5rem);
+  z-index: 140;
+  padding: 0.5rem 0.9rem;
+  border: 1px dotted var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.progress-counter.is-visible { opacity: 1; }
+.progress-counter strong { color: var(--accent); font-weight: 600; }
+
+/* ==========================================================================
+   BORDER FRAME — a chain of "• TEXT •" units traveling around the
+   viewport's edge on a CSS motion path (see js/main.js initBorderFrame()).
+   ========================================================================== */
+.border-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+  opacity: 0.5;
+}
+.border-frame__item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  offset-path: inset(1rem);
+  offset-rotate: auto;
+  animation: border-travel var(--border-frame-duration, 150s) linear infinite;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.border-frame__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: 0 0 auto;
+}
+@keyframes border-travel {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+@media (hover: none) {
+  .border-frame { display: none; }
+}
+
+/* ==========================================================================
+   CUSTOM CURSOR
+   ========================================================================== */
+#cursor {
+  position: fixed;
+  top: 0; left: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--accent);
+  z-index: 999;
+  pointer-events: none;
+  transition: width 0.25s ease, height 0.25s ease, margin 0.25s ease, background 0.25s ease;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #0b0b0c;
+  text-transform: uppercase;
+}
+#cursor.is-view {
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  background: var(--fg);
+}
+#cursor.is-link {
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  background: transparent;
+  border: 1.5px solid var(--fg);
+}
+/* Set per-project via cursorImage in data/config.js — replaces the usual
+   VIEW hint/disc with the picture itself (an actual <img>, see .cursor__img
+   below), so a transparent PNG reads as its own silhouette, not a circle. */
+#cursor.is-image {
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  background: none;
+  border-radius: 0;
+  border: none;
+}
+.cursor__img {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#cursor.is-image .cursor__img { display: block; }
+/* Idle "breathing" ring — a pseudo-element, so it never touches the
+   parent's own transform (which js/main.js drives every frame for
+   cursor tracking). Purely decorative, hidden while a hover state is active. */
+#cursor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  opacity: 0;
+  animation: cursor-ping 2.2s ease-out infinite;
+}
+#cursor.is-view::after,
+#cursor.is-link::after,
+#cursor.is-image::after { display: none; }
+@keyframes cursor-ping {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+/* ==========================================================================
+   LAYOUT PRIMITIVES
+   ========================================================================== */
+.wrap { padding-left: var(--edge); padding-right: var(--edge); }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(.22,.8,.28,1), transform 0.8s cubic-bezier(.22,.8,.28,1);
+}
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+
+/* ==========================================================================
+   HEADER
+   ========================================================================== */
+.site-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.4rem var(--edge);
+  mix-blend-mode: difference;
+}
+
+.site-logo {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+}
+
+.site-nav { display: flex; gap: clamp(1.2rem, 3vw, 2.4rem); }
+
+.site-nav a {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  position: relative;
+  padding-bottom: 2px;
+  display: inline-block;
+  transition: transform 0.2s ease-out;
+}
+.site-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 100%;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transition: right 0.3s ease;
+}
+.site-nav a:hover::after,
+.site-nav a.is-active::after { right: 0; }
+
+/* ==========================================================================
+   MARQUEE TICKER
+   ========================================================================== */
+.marquee {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 0.9rem 0;
+  white-space: nowrap;
+}
+.marquee__track {
+  display: inline-flex;
+  align-items: center;
+  animation: marquee 110s linear infinite;
+}
+.marquee__track span {
+  font-family: var(--font-heading);
+  font-size: clamp(1.1rem, 2.6vw, 1.8rem);
+  padding: 0 1.4rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.marquee__track span::after { content: "—"; margin-left: 1.4rem; color: var(--accent); }
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ==========================================================================
+   HERO
+   ========================================================================== */
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  padding-top: 6rem;
+  padding-bottom: 4rem;
+  position: relative;
+}
+
+/* ==========================================================================
+   OVERVIEW — a freeform canvas of thumbnails right after the hero (same
+   idea as "Selected Work" — see the LAYOUT note in data/config.js), for
+   jumping straight to a project. Each project's overviewLayout: {x,y,w}
+   positions it exactly, like pinning a picture on a poster; images are
+   never cropped, so where transparent PNGs overlap it's real alpha
+   compositing. Below the mobile breakpoint this drops to a plain stacked
+   list — a pixel-precise layout doesn't survive a narrow screen anyway.
+   ========================================================================== */
+.overview {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 6rem 0;
+}
+.overview__grid {
+  position: relative;
+  width: 100%;
+}
+.overview__item {
+  display: block;
+  margin-bottom: 3rem;
+}
+@media (min-width: 768px) {
+  .overview__grid {
+    /* Placeholder ratio — tell me the exact canvas size you designed this
+       at and I'll set this to match precisely. */
+    aspect-ratio: var(--overview-canvas-ratio, 1366 / 768);
+  }
+  .overview__item {
+    position: absolute;
+    left: var(--cx, 0%);
+    top: var(--cy, 0%);
+    width: var(--cw, 20%);
+    margin-bottom: 0;
+    z-index: var(--cz, 1);
+  }
+}
+/* Brings the hovered thumbnail to the front of the overlapping stack —
+   !important because js/render.js sets a base stacking order inline
+   (DOM order) per item. */
+.overview__item:hover { z-index: 50 !important; }
+.overview__num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+  transition: color 0.3s ease;
+}
+.overview__item:hover .overview__num { color: var(--accent); }
+/* No forced height/crop — width comes from the layout above, height
+   follows the picture's own natural aspect ratio automatically. */
+.overview__frame {
+  position: relative;
+}
+.overview__frame img,
+.overview__frame video,
+.overview__frame .alpha-video__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scale(var(--cover-zoom, 1)) rotate(var(--cover-rotate, 0deg));
+  transition: transform 0.5s cubic-bezier(.22,.8,.28,1);
+}
+.overview__item:hover .overview__frame img,
+.overview__item:hover .overview__frame video,
+.overview__item:hover .overview__frame .alpha-video__canvas {
+  transform: scale(calc(var(--cover-zoom, 1) * 1.08)) rotate(var(--cover-rotate, 0deg));
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  line-height: 0.86;
+  font-size: clamp(3.2rem, 13vw, var(--size-hero-title, 6.2rem));
+  letter-spacing: 0.01em;
+}
+/* overflow starts hidden (masks the rise-in translateY below) then flips to
+   visible right as the animation ends, so the o-balls — bigger than the
+   line's own height — aren't clipped once they're sitting in place. */
+.hero__title .line { display: block; animation: unclip 1s steps(1) forwards; }
+.hero__title .line > span { display: block; transform: translateY(110%); animation: rise 1s cubic-bezier(.22,.8,.28,1) forwards; }
+.hero__title .line:nth-child(2) { animation-delay: 0.08s; }
+.hero__title .line:nth-child(2) > span { animation-delay: 0.08s; }
+.hero__title .line:nth-child(3) { animation-delay: 0.16s; }
+.hero__title .line:nth-child(3) > span { animation-delay: 0.16s; }
+@keyframes unclip {
+  0%, 99% { overflow: hidden; }
+  100% { overflow: visible; }
+}
+.hero__title .accent { color: var(--accent); -webkit-text-stroke: 0; }
+.hero__title .outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--fg);
+}
+.hero__title .o-wrap {
+  position: relative;
+  display: inline-block;
+  color: transparent;
+}
+.hero-o-ball {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2em;
+  height: 2em;
+  /* Override the site-wide `img { max-width: 100% }` reset — without this
+     the ball gets silently capped to its containing block's width (the
+     tiny "o" glyph's own box), no matter how big this is set. */
+  max-width: none;
+  object-fit: contain;
+  z-index: 2;
+  pointer-events: none;
+  /* base centering transform — each ball gets its own rotate() appended
+     via inline style in js/site-render.js so they don't all match. */
+  transform: translate(-50%, -50%);
+}
+
+@keyframes rise {
+  to { transform: translateY(0); }
+}
+
+.hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  margin-top: 2.2rem;
+  max-width: 46ch;
+  font-family: var(--font-mono);
+  font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+  color: var(--muted);
+}
+.hero__meta strong { color: var(--fg); font-weight: 600; }
+
+/* ==========================================================================
+   SECTION HEADS
+   ========================================================================== */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 5rem 0 2.5rem;
+  border-bottom: 1px solid var(--line);
+}
+/* The section-head right after the hero (home page's "Selected Work")
+   doesn't need as much clearance as one further down the page. */
+.work-section .section-head {
+  padding-top: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: none;
+}
+.section-head h2 {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  font-size: clamp(1.6rem, 6vw, var(--size-section-heading, 4rem));
+}
+.section-head .index {
+  font-family: var(--font-mono);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ==========================================================================
+   PROJECT GRID
+   ========================================================================== */
+/* FREEFORM CANVAS — above the mobile breakpoint, every card is positioned
+   by exact x/y/width (each project's `layout` in data/config.js), like
+   pinning images on a poster, instead of flowing through a normal grid.
+   .grid becomes a fixed-aspect "canvas" the same shape as whatever size
+   you design the layout at (Canva, etc.) — set --canvas-ratio to match it
+   exactly and every position lines up. Below the breakpoint, freeform
+   pixel-art-directed placement stops making sense on a narrow screen, so
+   it drops back to a plain stacked column — .card's position:static there
+   overrides the inline left/top/width completely (they only apply via the
+   `position:absolute` rule below, which doesn't exist on mobile). */
+.grid {
+  position: relative;
+  width: 100%;
+  padding: 0.5rem 0 6rem;
+}
+.card {
+  position: static;
+  display: block;
+  margin-bottom: 2.5rem;
+}
+@media (min-width: 768px) {
+  .grid {
+    /* Placeholder ratio — tell me your Canva canvas's width x height and
+       I'll set this to match it exactly. */
+    aspect-ratio: var(--canvas-ratio, 1440 / 1400);
+    padding-bottom: 2rem;
+  }
+  .card {
+    position: absolute;
+    left: var(--cx, 0%);
+    top: var(--cy, 0%);
+    width: var(--cw, 30%);
+    margin-bottom: 0;
+    perspective: 800px;
+  }
+}
+
+.card__frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: var(--bg-soft);
+  transition: box-shadow 0.4s ease, transform 0.3s ease-out;
+  transform-style: preserve-3d;
+}
+.card[data-size="wide"] .card__frame { aspect-ratio: 16 / 10; }
+
+/* Transparent covers (.card--transparent) need a little breathing room
+   inset from the frame's edge — otherwise the silhouette glow (drop-shadow
+   on the image) gets clipped by this frame's own overflow:hidden the
+   instant the picture's zoom/crop brings it close to the border. Also
+   drop the frame's own placeholder background — otherwise it shows as a
+   solid box behind the transparent parts of the picture, blocking
+   whatever it's overlapping instead of actually looking transparent. */
+.card--transparent .card__frame {
+  padding: 14px;
+  background: transparent;
+}
+
+/* Set via a project's coverProtrude ("45%", bleeds upward out of the
+   frame) and/or coverWiden ("60%", bleeds sideways, centered, out of the
+   frame) — the frame's own layout box and column width stay normal, but
+   the picture itself can render bigger than that box in either direction
+   and spill into neighboring rows/columns. */
+.card__protrude {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+/* Opaque covers: a soft halo around the frame's border (box-shadow isn't
+   clipped by the frame's own overflow:hidden, so it bleeds outward). */
+.card:not(.card--transparent):hover .card__frame {
+  box-shadow: 0 0 24px 2px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.card__frame img,
+.card__frame video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transform: scale(var(--cover-zoom, 1)) rotate(var(--cover-rotate, 0deg));
+  transition: transform 0.7s cubic-bezier(.22,.8,.28,1), filter 0.12s ease;
+  /* Pre-promotes this to its own GPU layer so the hover zoom (and, on
+     transparent covers, the drop-shadow) stays sharp throughout instead of
+     the browser catching up mid-transition. */
+  will-change: transform, filter;
+}
+.card:hover .card__frame img,
+.card:hover .card__frame video {
+  transform: scale(calc(var(--cover-zoom, 1) * 1.1)) rotate(var(--cover-rotate, 0deg));
+}
+/* Transparent PNG covers (set coverTransparent: true in data/config.js):
+   drop-shadow follows the actual visible pixels instead of the rectangular
+   frame, so the glow hugs the subject's silhouette. */
+.card--transparent:hover .card__frame img,
+.card--transparent:hover .card__frame video {
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 22%, transparent));
+}
+
+.card__info {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-top: 0.9rem;
+}
+.card__info h3 {
+  font-family: var(--font-card-title);
+  text-transform: uppercase;
+  font-size: clamp(1rem, 2.2vw, var(--size-card-title, 1.25rem));
+  letter-spacing: 0.01em;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.card__info span {
+  flex: 0 0 auto;
+}
+.p-hero__title .title-accent,
+.p-next__title .title-accent {
+  color: var(--accent);
+}
+.card__info h3 .title-accent {
+  transition: color 0.3s ease;
+}
+.card:hover .card__info h3 .title-accent {
+  color: var(--accent);
+}
+.card__info span {
+  font-family: var(--font-card-title);
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   ABOUT / TEXT SECTIONS
+   ========================================================================== */
+.lede {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  font-size: clamp(1.8rem, 5vw, var(--size-lede, 3.4rem));
+  line-height: 1.08;
+  max-width: 20ch;
+  padding: 6rem 0 0;
+}
+.lede .accent { color: var(--accent); }
+
+.lede-sub {
+  font-family: var(--font-body);
+  color: var(--muted);
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  max-width: 40ch;
+  padding: 0.8rem 0 2rem;
+}
+
+.prose {
+  max-width: 62ch;
+  font-size: 1.05rem;
+  color: var(--fg);
+}
+.prose p + p { margin-top: 1.1rem; }
+.prose.muted { color: var(--muted); }
+
+.p-tagline {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+  color: var(--accent);
+  line-height: 1.25;
+  margin-bottom: 1.5rem;
+}
+.prose p + .p-tagline { margin-top: 0; }
+
+.meta-list {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+.meta-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.meta-list li span:first-child { color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+  padding: 2rem 0 1rem;
+}
+@media (min-width: 900px) {
+  .two-col { grid-template-columns: 1.6fr 1fr; }
+}
+
+.tag-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  color: var(--muted);
+}
+.tag img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.about-side {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+  margin: 0.5rem 0 1rem;
+}
+
+.about-timeline {
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.3rem;
+}
+.about-timeline__track {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.about-timeline__item {
+  position: relative;
+  text-align: left;
+  padding-left: 1.1rem;
+}
+.about-timeline__item:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: -0.85rem;
+  left: 3px;
+  width: 0;
+  height: 0.85rem;
+  border-left: 2px dotted var(--accent);
+}
+.about-timeline__dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  position: absolute;
+  left: 0;
+  top: 3px;
+}
+.about-timeline__year {
+  display: inline;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+  margin-right: 0.4rem;
+}
+.about-timeline__label {
+  display: inline;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.about-photo {
+  flex: 0 0 auto;
+  width: clamp(150px, 18vw, 220px);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--bg-soft);
+  border: 2px dotted var(--accent);
+}
+.about-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  border-radius: 50%;
+  transform: scale(var(--cover-zoom, 1)) rotate(var(--cover-rotate, 0deg));
+}
+
+.contact-block {
+  /* Top/bottom only — a full `padding` shorthand would wipe out .wrap's
+     side padding and push the heading flush against the screen edge. */
+  padding-top: 5rem;
+  padding-bottom: 8rem;
+}
+.contact-block a.big {
+  font-family: var(--font-body);
+  text-transform: none;
+  font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+  display: inline-block;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+.contact-block a.big:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ==========================================================================
+   PROJECT DETAIL PAGE
+   ========================================================================== */
+.p-hero {
+  padding-top: 7.5rem;
+  padding-left: calc(var(--edge) + 1.25rem);
+  padding-right: calc(var(--edge) + 1.25rem);
+}
+.p-hero__eyebrow {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+.p-hero__title {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  font-size: clamp(2.4rem, 8vw, var(--size-page-title, 6.5rem));
+  line-height: 0.92;
+  margin-top: 0.6rem;
+}
+.p-hero__cover {
+  margin-top: 2.5rem;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-soft);
+}
+/* Set via a project's heroCoverAspect (e.g. for a tall portrait image) —
+   sized by height instead of full page width, and centered, so it reads
+   as "one big picture" rather than a full-bleed banner. */
+.p-hero__cover--custom {
+  width: auto;
+  max-width: 100%;
+  /* Leaves headroom for the title/eyebrow text above it — at 85vh the
+     combined height regularly pushed the bottom of a tall portrait image
+     below the fold on typical screens, reading as if it were cut off. */
+  max-height: 60vh;
+  margin-left: auto;
+  margin-right: auto;
+}
+.p-hero__cover img,
+.p-hero__cover video { width: 100%; height: 100%; object-fit: cover; transform: scale(var(--cover-zoom, 1)) rotate(var(--cover-rotate, 0deg)); }
+
+.p-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem 2rem;
+  padding: 2.5rem 0;
+  padding-left: calc(var(--edge) + 1.25rem);
+  padding-right: calc(var(--edge) + 1.25rem);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+}
+@media (min-width: 700px) {
+  .p-meta { grid-template-columns: repeat(4, 1fr); }
+}
+.p-meta div span { display: block; }
+.p-meta div span:first-child { color: var(--muted); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.08em; margin-bottom: 0.35rem; }
+.p-meta div span:last-child { font-size: 1rem; }
+
+.p-gallery {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: clamp(220px, 28vw, 420px);
+  gap: clamp(0.8rem, 2vw, 1.6rem);
+  padding: 4rem 0;
+}
+.p-gallery figure { grid-column: span 6; overflow: hidden; background: var(--bg-soft); }
+.p-gallery figure img,
+.p-gallery figure video { width: 100%; height: 100%; object-fit: cover; transform: scale(var(--cover-zoom, 1)) rotate(var(--cover-rotate, 0deg)); transition: transform 0.6s ease; }
+.p-gallery figure:hover img,
+.p-gallery figure:hover video { transform: scale(calc(var(--cover-zoom, 1) * 1.04)) rotate(var(--cover-rotate, 0deg)); }
+@media (min-width: 700px) {
+  .p-gallery figure:nth-child(1) { grid-column: span 4; }
+  .p-gallery figure:nth-child(2) { grid-column: span 2; }
+  .p-gallery figure:nth-child(3) { grid-column: span 2; }
+  .p-gallery figure:nth-child(4) { grid-column: span 4; }
+  .p-gallery figure:nth-child(5) { grid-column: span 6; }
+}
+
+/* Horizontal drift strip: a full-bleed row that shifts sideways as the
+   section crosses the viewport, using scroll position only (no scroll
+   hijack) — see js/main.js initDrift(). */
+.p-drift {
+  overflow: hidden;
+  margin: 0 calc(var(--edge) * -1);
+  padding: 1rem 0 5rem;
+}
+.p-drift__track {
+  display: flex;
+  gap: clamp(0.8rem, 2vw, 1.6rem);
+  padding: 0 var(--edge);
+  will-change: transform;
+}
+.p-drift__track figure {
+  flex: 0 0 auto;
+  width: clamp(280px, 38vw, 480px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--bg-soft);
+}
+.p-drift__track img,
+.p-drift__track video { width: 100%; height: 100%; object-fit: cover; transform: scale(var(--cover-zoom, 1)) rotate(var(--cover-rotate, 0deg)); }
+
+.p-body {
+  padding: 1rem 0 0.5rem;
+  padding-left: calc(var(--edge) + 1.25rem);
+  padding-right: calc(var(--edge) + 1.25rem);
+}
+
+/* ==========================================================================
+   PROCESS FILMSTRIP — a self-scrolling row of process photos, same
+   duplicate-and-loop technique as the marquee ticker. See
+   js/render.js initProcessStrips(). Only rendered when a project sets
+   a `process` array in data/config.js.
+   ========================================================================== */
+.p-process { padding: 0.5rem 0 5rem; }
+.p-process .section-head { padding-top: 0.5rem; }
+
+.p-process__strip {
+  padding-top: 0.75rem;
+  overflow: hidden;
+}
+.p-process__track {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(0.8rem, 2vw, 1.4rem);
+  width: max-content;
+  animation: process-scroll 34s linear infinite;
+}
+@keyframes process-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.p-process__item {
+  flex: 0 0 auto;
+  width: clamp(200px, 22vw, 300px);
+}
+.p-process__frame {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-soft);
+}
+.p-process__frame img,
+.p-process__frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(var(--cover-zoom, 1)) rotate(var(--cover-rotate, 0deg));
+}
+.p-process__item figcaption {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.6rem;
+}
+
+.p-next {
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(280px, 40vw, 460px);
+  border-top: 1px solid var(--line);
+}
+.p-next__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.p-next__bg img,
+.p-next__bg video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(var(--cover-zoom, 1)) rotate(var(--cover-rotate, 0deg));
+  transition: transform 0.7s cubic-bezier(.22,.8,.28,1);
+}
+.p-next:hover .p-next__bg img,
+.p-next:hover .p-next__bg video {
+  transform: scale(calc(var(--cover-zoom, 1) * 1.06)) rotate(var(--cover-rotate, 0deg));
+}
+.p-next__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0.1) 100%);
+}
+.p-next__content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-top: 2rem;
+  padding-bottom: 2.5rem;
+}
+.p-next__label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  color: var(--fg);
+  opacity: 0.75;
+}
+.p-next__title {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  font-size: clamp(1.8rem, 5.6vw, 4.2rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg);
+  margin-top: 0.4rem;
+  transition: color 0.3s ease;
+}
+.p-next:hover .p-next__title { color: var(--accent); }
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 2.5rem var(--edge) 3rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.site-footer a:hover { color: var(--fg); }
+#footer-cta { display: inline-block; transition: transform 0.2s ease-out, color 0.2s ease; }
+
+/* ==========================================================================
+   CLICK BURST — small accent dots that fly outward on click. See
+   js/main.js initClickBurst(). Remove this block + the init call to turn
+   it off.
+   ========================================================================== */
+.click-burst-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999;
+  transform: translate(-50%, -50%);
+  animation: click-burst 0.5s ease-out forwards;
+}
+@keyframes click-burst {
+  to {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   EASTER EGG — type "eden" anywhere to trigger a shower of dots. See
+   js/main.js initEasterEgg(). Remove this block + the init call to turn
+   it off.
+   ========================================================================== */
+.egg-dot {
+  position: fixed;
+  top: -10px;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 998;
+  animation-name: egg-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes egg-fall {
+  to {
+    transform: translateY(105vh);
+    opacity: 0.3;
+  }
+}
+
+/* ==========================================================================
+   404 / empty state
+   ========================================================================== */
+.empty-state {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  padding-top: 6rem;
+}
+
+/* ==========================================================================
+   PRINT — if someone prints the site (or saves it as a PDF), this swaps
+   the dark theme for plain black-on-white, drops anything decorative or
+   motion-only (cursor, border ticker, grain, intro curtain, progress
+   counter, marquee, the auto-scrolling process filmstrip, the drift strip),
+   and hides videos (can't print), showing link URLs instead.
+   ========================================================================== */
+@media print {
+  * { animation: none !important; transition: none !important; }
+
+  body {
+    background: #fff;
+    color: #111;
+    cursor: auto;
+  }
+  ::selection { background: transparent; color: inherit; }
+
+  #cursor,
+  .border-frame,
+  .grain,
+  #intro,
+  .progress-counter,
+  .marquee,
+  .p-drift,
+  .p-process,
+  .site-nav,
+  #footer-cta {
+    display: none !important;
+  }
+
+  video { display: none; }
+
+  a { color: inherit; text-decoration: underline; }
+  a[href^="http"]:after,
+  a[href^="mailto"]:after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    font-weight: normal;
+  }
+
+  .site-header, .site-footer { border-color: #ccc; }
+  .card__frame, .p-hero__cover, figure, .about-photo { box-shadow: none !important; filter: none !important; }
+
+  .card, .p-gallery figure, .about-side { break-inside: avoid; }
+
+  h1, h2, h3 { color: #111; -webkit-text-stroke: 0; }
+  .title-accent, .accent { color: #111 !important; }
+}
+
+/* ==========================================================================
+   PROJECT STACK — every project sits on the home page, one after another,
+   straight under the title page (see js/render.js renderProjects()).
+   ========================================================================== */
+.hero__scroll {
+  position: absolute;
+  left: var(--edge);
+  bottom: 2.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.3s ease;
+}
+.hero__scroll:hover { color: var(--accent); }
+
+.project { scroll-margin-top: 0; padding-bottom: 4rem; }
+.project + .project { border-top: 1px solid var(--line); }
+
+.p-hero__num {
+  display: inline-block;
+  margin-right: 1.2rem;
+  color: var(--fg);
+}
+
+/* About section on the home page — between the title and the projects. */
+.about-section {
+  padding-bottom: 5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Tools on the about section, grouped per category (SITE.about.tools). */
+#about-tags { flex-direction: column; gap: 1.1rem; }
+.tool-group__label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tool-group__tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+#about-tags .tag img { width: 18px; height: 18px; }
+
+/* Contact email + phone — big, and pulled in toward the middle of the page. */
+.contact-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-top: 3rem;
+  padding-left: clamp(0rem, 20vw, 22rem);
+}
+.contact-block .contact-links a.big {
+  font-size: clamp(1.5rem, 4vw, 3rem);
+}
+
+/* "Back to top" button at the bottom of the home page. */
+.back-to-top {
+  display: flex;
+  justify-content: center;
+  padding: 4rem var(--edge);
+}
+.back-to-top a {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.9rem 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+.back-to-top a:hover { color: var(--accent); border-color: var(--accent); }

@@ -1,0 +1,18 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Eden Portfolio</title>
+  <!-- Projects now all live on index.html, one after another. This page
+       only exists so old project.html?slug=... links still land on the
+       right project. -->
+  <script>
+    var slug = new URLSearchParams(location.search).get("slug") || "";
+    var anchor = slug.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    location.replace("index.html" + (anchor ? "#" + anchor : ""));
+  </script>
+</head>
+<body>
+  <a href="index.html">Go to portfolio</a>
+</body>
+</html>

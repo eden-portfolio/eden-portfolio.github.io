@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Eden</title>
+  <script>
+    if (sessionStorage.getItem("eden-intro-seen")) {
+      document.documentElement.classList.add("no-intro");
+    } else {
+      sessionStorage.setItem("eden-intro-seen", "1");
+    }
+  </script>
+  <script src="data/config.js?v=17"></script>
+  <script src="js/theme.js?v=17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=BBH+Bartle&family=Bitcount+Prop+Single:wght@100..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=17">
+</head>
+<body>
+  <div class="intro" id="intro" aria-hidden="true"><span class="intro__dot"></span></div>
+  <div class="grain"></div>
+  <div id="cursor"></div>
+  <div class="border-frame" id="border-frame"></div>
+
+  <header class="site-header">
+    <a class="site-logo" id="site-logo" href="index.html" data-cursor="link">EDEN</a>
+    <nav class="site-nav" id="site-nav">
+      <a href="index.html">Work</a>
+      <a href="about.html">About</a>
+      <a href="about.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap">
+      <p class="lede reveal" id="about-lede"></p>
+      <p class="lede-sub reveal" id="about-sub"></p>
+
+      <div class="two-col">
+        <div class="prose reveal" id="about-bio"></div>
+
+        <div class="reveal">
+          <ul class="meta-list" id="about-meta"></ul>
+          <div class="tag-row" id="about-tags"></div>
+        </div>
+      </div>
+
+      <div class="about-side reveal">
+        <div class="about-photo">
+          <img id="about-photo" src="" alt="">
+        </div>
+        <div class="about-timeline" id="about-timeline"></div>
+      </div>
+    </section>
+
+    <section id="contact" class="wrap contact-block">
+      <div class="section-head reveal">
+        <h2 id="contact-heading">Contact</h2>
+        <span class="index" id="contact-subheading">Say hello</span>
+      </div>
+      <div class="reveal contact-links" id="contact-links"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span id="footer-copyright">© 2026 Eden</span>
+    <span id="footer-tagline">Industrial Design MSc</span>
+    <a href="about.html#contact" id="footer-cta" data-cursor="link">Get in touch →</a>
+  </footer>
+
+  <script src="js/site-render.js?v=17"></script>
+  <script src="js/main.js?v=17"></script>
+</body>
+</html>
