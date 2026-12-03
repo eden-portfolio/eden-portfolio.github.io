@@ -938,7 +938,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .p-drift {
   overflow: hidden;
   margin: 0 calc(var(--edge) * -1);
-  padding: 1rem 0 5rem;
+  padding: 1rem 0 2rem;
 }
 .p-drift__track {
   display: flex;
@@ -970,7 +970,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
    ========================================================================== */
 /* Top/bottom only — the full shorthand wiped out .wrap's side padding and
    pushed the "Process" heading flush against the screen edge. */
-.p-process { padding-top: 0.5rem; padding-bottom: 5rem; }
+.p-process { padding-top: 0.5rem; padding-bottom: 2.5rem; }
 .p-process .section-head { padding-top: 0.5rem; }
 
 .p-process__strip {
@@ -1306,3 +1306,14 @@ html { overflow-x: clip; }
   .contact-links { padding-left: 0; }
   .contact-block .contact-links a.big { font-size: min(1.5rem, 5.6vw); }
 }
+
+/* Touch screens: no custom cursor dot. (The older (hover: none) rule near
+   the top lost to #cursor's own display:flex further down.) */
+@media (hover: none), (pointer: coarse) {
+  #cursor { display: none !important; }
+  body, a, button { cursor: auto; }
+}
+
+/* Long unbroken text (the email address) may wrap rather than stick out
+   past the screen edge on very narrow phones. */
+.meta-list span, .contact-links a { overflow-wrap: anywhere; }

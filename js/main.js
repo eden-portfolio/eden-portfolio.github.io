@@ -4,6 +4,12 @@
 function initCursor() {
   const cursor = document.getElementById("cursor");
   if (!cursor) return;
+  // Phones/tablets have no mouse to follow — remove the dot entirely
+  // instead of leaving it stuck in a corner or jumping to each tap.
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    cursor.remove();
+    return;
+  }
 
   // Holds a project's cursorImage (see initCursor's mouseover below) — an
   // actual <img>, not a circular background, so the cursor takes the
