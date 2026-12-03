@@ -444,7 +444,11 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   font-family: var(--font-display);
   text-transform: uppercase;
   line-height: 0.86;
-  font-size: clamp(3.2rem, 13vw, var(--size-hero-title, 6.2rem));
+  /* The second term caps the size so the longest word ("PORTFOLIO", about
+     12x its font size wide in this font) always fits on one line —
+     otherwise phones and tablets broke it into "PO / RTF / LIO". */
+  font-size: min(clamp(3.2rem, 13vw, var(--size-hero-title, 6.2rem)), calc((100vw - 2 * var(--edge)) / 12.6));
+  white-space: nowrap;
   letter-spacing: 0.01em;
 }
 /* overflow starts hidden (masks the rise-in translateY below) then flips to
@@ -964,7 +968,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
    js/render.js initProcessStrips(). Only rendered when a project sets
    a `process` array in data/config.js.
    ========================================================================== */
-.p-process { padding: 0.5rem 0 5rem; }
+/* Top/bottom only — the full shorthand wiped out .wrap's side padding and
+   pushed the "Process" heading flush against the screen edge. */
+.p-process { padding-top: 0.5rem; padding-bottom: 5rem; }
 .p-process .section-head { padding-top: 0.5rem; }
 
 .p-process__strip {
@@ -1270,3 +1276,25 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   transition: color 0.3s ease, border-color 0.3s ease;
 }
 .back-to-top a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ==========================================================================
+   PHONE FIXES
+   ========================================================================== */
+/* The drift strip's negative side margins were meant for a padded parent;
+   in the stacked home page it isn't in one, so they pushed it past the
+   screen edge and made the whole page wobble sideways on phones. */
+.project-stack .p-drift { margin-left: 0; margin-right: 0; }
+/* Belt-and-braces: iOS Safari ignores overflow-x on body alone. */
+html { overflow-x: clip; }
+
+@media (max-width: 600px) {
+  /* Project title/details: drop the extra inset so text gets the full
+     phone width instead of a narrow column. */
+  .p-hero, .p-meta, .p-body { padding-left: var(--edge); padding-right: var(--edge); }
+  .p-hero { padding-top: 5.5rem; }
+  /* On a phone the gallery already stacks every image full width, so the
+     sideways strip right after it just repeated the same pictures. */
+  .project-stack .p-drift { display: none; }
+  /* Photo above the timeline instead of squeezed side by side. */
+  .about-side { flex-direction: column; align-items: flex-start; }
+}
